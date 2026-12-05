@@ -31,6 +31,21 @@ type Authenticator interface {
 	Authenticate(context context.Context, payload *payload.AuthenticationPayload) (*response.AuthenticateResponse, error)
 }
 
+// PhoneAuthenticator is the interface implemented by types that can initiate a phone authenticate request via the
+// BankID RP API.
+type PhoneAuthenticator interface {
+	// PhoneAuthenticate - Initiates a phone authentication order.
+	PhoneAuthenticate(
+		context context.Context, payload *payload.PhoneAuthenticationPayload,
+	) (*response.PhoneAuthenticateResponse, error)
+}
+
+// PhoneSigner is the interface implemented by types that can initiate a phone sign request via the BankID RP API.
+type PhoneSigner interface {
+	// PhoneSign - Initiates a phone sign order.
+	PhoneSign(context context.Context, payload *payload.PhoneSignPayload) (*response.PhoneSignResponse, error)
+}
+
 // Signer is the interface implemented by types that can initiate a sign request via the BankID RP API.
 type Signer interface {
 	// Sign - Initiates a sign order.
@@ -85,8 +100,12 @@ type BankID interface {
 	QRCodeContentGenerator
 }
 
-// To ensure that BankIDClient implements the BankID interface.
-var _ BankID = (*BankIDClient)(nil)
+// To ensure that BankIDClient implements the BankID and phone interfaces.
+var (
+	_ BankID             = (*BankIDClient)(nil)
+	_ PhoneAuthenticator = (*BankIDClient)(nil)
+	_ PhoneSigner        = (*BankIDClient)(nil)
+)
 
 // BankIDClient contains the validator and configuration context.
 type BankIDClient struct {

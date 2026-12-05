@@ -16,10 +16,17 @@ type AuthenticationPayload struct {
 	// Data is not displayed to the user. The value must be base 64-encoded.
 	// 1-1 500 characters after base 64-encoding.
 	UserNonVisibleData UserDataString `validate:"omitempty,base64Length=1500" json:"userNonVisibleData,omitempty"`
-	// This parameter indicates that userVisibleData holds formatting characters.
-	UserVisibleDataFormat string `validate:"omitempty,eq=simpleMarkdownV1" json:"userVisibleDataFormat,omitempty"`
+	// The format of userVisibleData, either "plaintext" (default) or "simpleMarkdownV1".
+	UserVisibleDataFormat string `validate:"omitempty,oneof=plaintext simpleMarkdownV1" json:"userVisibleDataFormat,omitempty"` // nolint:lll
 	// If this is set to true a risk indicator will be included in the collect response when the order completes.
 	// The risk indication requires that the endUserIp is correct (otherwise a high risk indication may be returned
 	// erroneously).
 	ReturnRisk bool `json:"returnRisk,omitempty"`
+	// The URL called when an order started on the same device (with the autostart token) completes.
+	// It should include a nonce to the session.
+	ReturnURL string `validate:"omitempty,max=512" json:"returnUrl,omitempty"`
+	// Information about the app the order is started from. Can not be combined with Web.
+	App *App `json:"app,omitempty"`
+	// Information about the web page the order is started from. Can not be combined with App.
+	Web *Web `json:"web,omitempty"`
 }

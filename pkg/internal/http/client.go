@@ -40,6 +40,7 @@ func NewClient(configuration *configuration.Configuration, options ...Option) (C
 		Transport: &http.Transport{
 			TLSClientConfig: clientCfg,
 		},
+		Timeout: configuration.Timeout,
 	}
 
 	instance := &client{

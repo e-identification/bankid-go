@@ -14,7 +14,8 @@
     },
     "bankIdIssueDate": "2025-08-09Z",
     "stepUp": {
-      "mrtd": true
+      "mrtd": true,
+      "face": true
     },
     "signature": "<base64-encoded data>",
     "ocspResponse": "<base64-encoded data>",

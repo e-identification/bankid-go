@@ -26,6 +26,10 @@ const (
 	// HintCodeProcessing is the hint for when the order is pending. The client has received
 	// and signed the order, but signature processing is underway.
 	HintCodeProcessing = HintCode("processing")
+	// HintCodeUserStepUp is the hint for when the order is pending and the user needs to perform a step up.
+	HintCodeUserStepUp = HintCode("userStepUp")
+	// HintCodeUserFace is the hint for when the order is pending and the user is performing facial recognition.
+	HintCodeUserFace = HintCode("userFace")
 	// HintCodeExpiredTransaction is the hint for an order that has expired.
 	HintCodeExpiredTransaction = HintCode("expiredTransaction")
 	// HintCodeCertificateError is a hint for when the provided certificate is invalid.
@@ -47,4 +51,15 @@ const (
 	// HintCodeTransactionRiskBlocked is a hint for when the risk for the
 	// order was too high and the order was blocked.
 	HintCodeTransactionRiskBlocked = HintCode("transactionRiskBlocked")
+	// HintCodeMrtdVerificationFailed is a hint for when the MRTD verification failed.
+	HintCodeMrtdVerificationFailed = HintCode("mrtdVerificationFailed")
+	// HintCodeFacialRecognitionFailed is a hint for when the facial recognition failed.
+	HintCodeFacialRecognitionFailed = HintCode("facialRecognitionFailed")
+	// HintCodeNfcNotSupportedByDevice is a hint for when the user's device does not support reading the ID document
+	// with NFC.
+	HintCodeNfcNotSupportedByDevice = HintCode("nfcNotSupportedByDevice")
+	// HintCodeMultipleBankIdsOnDevice is a hint for when the user has more than one BankID on the device.
+	HintCodeMultipleBankIdsOnDevice = HintCode("multipleBankIdsOnDevice")
+	// HintCodeStepUpFailed is a hint for when the step up failed.
+	HintCodeStepUpFailed = HintCode("stepUpFailed")
 )
