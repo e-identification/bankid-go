@@ -1,5 +1,10 @@
 package configuration
 
+import "time"
+
+// DefaultTimeout is the default time limit for a request to the BankID RP API.
+const DefaultTimeout = 30 * time.Second
+
 // Pkcs12 contains the PKCS12 specific fields.
 type Pkcs12 struct {
 	Content  []byte
@@ -10,11 +15,13 @@ type Pkcs12 struct {
 type Configuration struct {
 	Environment *Environment
 	Pkcs12      *Pkcs12
+	// Timeout limits the time of a request to the BankID RP API. Zero means no timeout.
+	Timeout time.Duration
 }
 
 // NewConfiguration creates a new configuration.
 func NewConfiguration(environment *Environment, pkcs12 *Pkcs12, options ...Option) *Configuration {
-	instance := &Configuration{Environment: environment, Pkcs12: pkcs12}
+	instance := &Configuration{Environment: environment, Pkcs12: pkcs12, Timeout: DefaultTimeout}
 
 	// Apply options if there are any, can overwrite default
 	for _, option := range options {
@@ -26,6 +33,13 @@ func NewConfiguration(environment *Environment, pkcs12 *Pkcs12, options ...Optio
 
 // Option definition.
 type Option func(*Configuration)
+
+// WithTimeout sets the time limit for a request to the BankID RP API. Zero means no timeout.
+func WithTimeout(timeout time.Duration) Option {
+	return func(configuration *Configuration) {
+		configuration.Timeout = timeout
+	}
+}
 
 var (
 	// TestEnvironment contains the environment specific fields for the test environment.

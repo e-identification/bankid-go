@@ -9,5 +9,5 @@ import (
 func Decode(readCloser io.ReadCloser, target any) error {
 	decoder := json.NewDecoder(readCloser)
 
-	return decoder.Decode(&target) // nolint:wrapcheck
+	return decoder.Decode(target) // nolint:wrapcheck
 }

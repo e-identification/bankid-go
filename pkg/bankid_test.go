@@ -3,6 +3,7 @@ package pkg
 import (
 	"context"
 	"crypto/tls"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -12,6 +13,7 @@ import (
 	"os"
 	"path"
 	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/e-identification/bankid-go/pkg/configuration"
@@ -131,6 +133,112 @@ func TestSignWithInvalidPayload(t *testing.T) {
 	assert.Equal(t, "numeric", fieldError.Tag())
 }
 
+func TestSignEncodesOptionalFields(t *testing.T) {
+	var body map[string]any
+
+	bankID, teardown := testBankID(func(w http.ResponseWriter, r *http.Request) {
+		assert.NoError(t, json.NewDecoder(r.Body).Decode(&body))
+		fileToResponseHandler(t, "resource/test_data/sign_response.json")(w, r)
+	})
+	defer teardown()
+
+	requestPayload := &payload.SignPayload{
+		EndUserIP:       "192.168.1.1",
+		UserVisibleData: "Test",
+		ReturnURL:       "https://example.com/return#nonce=123",
+		App:             &payload.App{AppIdentifier: "com.example.app"},
+		Requirement: &payload.Requirement{
+			CardReader:          payload.CardReaderClass1,
+			CertificatePolicies: []string{"1.2.752.78.1.2"},
+			StepUp:              []string{payload.StepUpMrtd, payload.StepUpFace},
+		},
+	}
+
+	if _, err := bankID.Sign(context.Background(), requestPayload); err != nil {
+		t.Fatal(err)
+	}
+
+	assert.Equal(t, "https://example.com/return#nonce=123", body["returnUrl"])
+	assert.Equal(t, map[string]any{"appIdentifier": "com.example.app"}, body["app"])
+	assert.NotContains(t, body, "web")
+	assert.Equal(t, map[string]any{
+		"cardReader":          "class1",
+		"certificatePolicies": []any{"1.2.752.78.1.2"},
+		"stepUp":              []any{"mrtd", "face"},
+	}, body["requirement"])
+}
+
+func TestPayloadValidation(t *testing.T) {
+	bankID, _ := NewBankIDClient(configuration.NewConfiguration(configuration.TestEnvironment,
+		&configuration.Pkcs12{Content: loadFile(getResourcePath("certificates/test.p12")), Password: "qwerty123"}))
+
+	tests := []struct {
+		name  string
+		call  func() error
+		field string
+	}{
+		{
+			name: "card reader",
+			call: func() error {
+				_, err := bankID.Authenticate(context.Background(), &payload.AuthenticationPayload{
+					EndUserIP: "192.168.1.1", Requirement: &payload.Requirement{CardReader: "class3"},
+				})
+
+				return err
+			},
+			field: "CardReader",
+		},
+		{
+			name: "app device identifier",
+			call: func() error {
+				_, err := bankID.Authenticate(context.Background(), &payload.AuthenticationPayload{
+					EndUserIP: "192.168.1.1", App: &payload.App{DeviceIdentifier: strings.Repeat("a", 65)},
+				})
+
+				return err
+			},
+			field: "DeviceIdentifier",
+		},
+		{
+			name: "user visible data format",
+			call: func() error {
+				_, err := bankID.Sign(context.Background(), &payload.SignPayload{
+					EndUserIP: "192.168.1.1", UserVisibleData: "Test", UserVisibleDataFormat: "html",
+				})
+
+				return err
+			},
+			field: "UserVisibleDataFormat",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assertValidationError(t, tt.call(), tt.field)
+		})
+	}
+}
+
+func TestPhonePayloadValidation(t *testing.T) {
+	bankID, _ := NewBankIDClient(configuration.NewConfiguration(configuration.TestEnvironment,
+		&configuration.Pkcs12{Content: loadFile(getResourcePath("certificates/test.p12")), Password: "qwerty123"}))
+
+	_, err := bankID.PhoneAuthenticate(context.Background(), &payload.PhoneAuthenticationPayload{CallInitiator: "RP"})
+
+	assertValidationError(t, err, "PersonalNumber")
+}
+
+func assertValidationError(t *testing.T, err error, field string) {
+	t.Helper()
+
+	var validationError *ValidationError
+	if !errors.As(err, &validationError) {
+		t.Fatalf("expected a validation error, got %v", err)
+	}
+
+	assert.Equal(t, field, validationError.Field)
+}
+
 func TestCollect(t *testing.T) {
 	bankID, teardown := testBankID(fileToResponseHandler(t, "resource/test_data/collect_response.json"))
 	defer teardown()
@@ -152,6 +260,7 @@ func TestCollect(t *testing.T) {
 	assert.Equal(t, "190000000000", completionData.User.PersonalNumber)
 	assert.Equal(t, "OZvYM9VvyiAmG7NA5jU5zqGcVpo=", completionData.Device.UHI)
 	assert.True(t, completionData.StepUp.Mrtd)
+	assert.True(t, completionData.StepUp.Face)
 	assert.Equal(t, "low", completionData.Risk)
 }
 
@@ -233,8 +342,8 @@ func testHTTPClient(handler http.Handler) (*http.Client, func()) {
 
 	cli := &http.Client{
 		Transport: &http.Transport{
-			DialContext: func(_ context.Context, network, _ string) (net.Conn, error) {
-				return net.Dial(network, s.Listener.Addr().String()) // nolint:wrapcheck
+			DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
+				return (&net.Dialer{}).DialContext(ctx, network, s.Listener.Addr().String()) // nolint:wrapcheck
 			},
 			// #nosec G402
 			TLSClientConfig: &tls.Config{
@@ -286,7 +395,7 @@ func loadFile(path string) []byte {
 	return fileContent
 }
 
-func getResourcePath(path string) (directory string) {
+func getResourcePath(path string) (directory string) { // nolint:unparam
 	dir, err := getResourceDirectoryPath()
 	if err != nil {
 		panic(err)

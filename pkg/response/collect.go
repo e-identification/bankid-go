@@ -132,6 +132,8 @@ type CompletionData struct {
 type StepUp struct {
 	// Indicates if an MRTD check was performed before the order was completed.
 	Mrtd bool `json:"mrtd"`
+	// Indicates if facial recognition was performed before the order was completed.
+	Face bool `json:"face"`
 }
 
 // User holds information related to the user.
@@ -152,14 +154,6 @@ type Device struct {
 	IPAddress string `json:"ipAddress"`
 	// Unique hardware identifier for the user’s device.
 	UHI string `json:"uhi"`
-}
-
-// Cert holds information related to the certificate.
-type Cert struct {
-	// Start of validity of the users BankID.
-	NotBefore string `json:"notBefore"`
-	// End of validity of the Users BankID.
-	NotAfter string `json:"notAfter"`
 }
 
 // CollectResponse contains the fields specific for the collect api response.

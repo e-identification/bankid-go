@@ -49,13 +49,18 @@ func createCertPool(base64EncodedCertificate string) (*x509.CertPool, error) {
 }
 
 func createCertLeaf(configuration *configuration.Configuration) (*tls.Certificate, error) {
-	key, leaf, err := pkcs12.Decode(configuration.Pkcs12.Content, configuration.Pkcs12.Password)
+	key, leaf, caCerts, err := pkcs12.DecodeChain(configuration.Pkcs12.Content, configuration.Pkcs12.Password)
 	if err != nil {
 		return nil, fmt.Errorf("unable to load pkcs12. %w", err)
 	}
 
+	chain := [][]byte{leaf.Raw}
+	for _, caCert := range caCerts {
+		chain = append(chain, caCert.Raw)
+	}
+
 	cert := &tls.Certificate{
-		Certificate: [][]byte{leaf.Raw},
+		Certificate: chain,
 		PrivateKey:  key.(crypto.PrivateKey),
 		Leaf:        leaf,
 	}
