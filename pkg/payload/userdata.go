@@ -1,24 +1,31 @@
 package payload
 
-import "encoding/base64"
+import (
+	"encoding/base64"
+	"encoding/json"
+)
 
 // UserDataString holds the user data.
 type UserDataString string
 
 // UnmarshalJSON unmarshal a JSON into a UserDataString.
 func (u *UserDataString) UnmarshalJSON(bytes []byte) error {
-	result, err := base64.StdEncoding.DecodeString(string(bytes))
+	var encoded string
+	if err := json.Unmarshal(bytes, &encoded); err != nil {
+		return err // nolint:wrapcheck
+	}
+
+	result, err := base64.StdEncoding.DecodeString(encoded)
 	if err != nil {
 		return err // nolint:wrapcheck
 	}
 
-	userDataString := UserDataString(result) // nolint:staticcheck
-	u = &userDataString                      // nolint:ineffassign,wastedassign
+	*u = UserDataString(result)
 
 	return nil
 }
 
 // MarshalJSON marshals the type into JSON.
-func (u *UserDataString) MarshalJSON() ([]byte, error) {
-	return []byte("\"" + base64.StdEncoding.EncodeToString([]byte(*u)) + "\""), nil
+func (u UserDataString) MarshalJSON() ([]byte, error) {
+	return json.Marshal(base64.StdEncoding.EncodeToString([]byte(u))) // nolint:wrapcheck
 }

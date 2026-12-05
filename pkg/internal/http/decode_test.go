@@ -54,3 +54,27 @@ func TestDecodeUsingInvalidSuccessResponseBody(t *testing.T) {
 		t.Fail()
 	}
 }
+
+type testAPIError struct {
+	ErrorCode string `json:"errorCode"`
+}
+
+func (e *testAPIError) Error() string {
+	return e.ErrorCode
+}
+
+func TestDecodeErrorResponseWithContentTypeParameters(t *testing.T) {
+	decoder := newJSONDecoder()
+	mockHTTPResponse := &http.Response{
+		StatusCode: http.StatusBadRequest,
+		Header:     http.Header{"Content-Type": []string{"application/json; charset=utf-8"}},
+		Body:       io.NopCloser(strings.NewReader(`{"errorCode":"alreadyInProgress"}`)),
+	}
+
+	request := Request{ErrorResponse: &testAPIError{}}
+
+	_, err := decoder.decode(&request, mockHTTPResponse)
+	if err == nil || err.Error() != "alreadyInProgress" {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}

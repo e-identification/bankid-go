@@ -233,8 +233,8 @@ func testHTTPClient(handler http.Handler) (*http.Client, func()) {
 
 	cli := &http.Client{
 		Transport: &http.Transport{
-			DialContext: func(_ context.Context, network, _ string) (net.Conn, error) {
-				return net.Dial(network, s.Listener.Addr().String()) // nolint:wrapcheck
+			DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
+				return (&net.Dialer{}).DialContext(ctx, network, s.Listener.Addr().String()) // nolint:wrapcheck
 			},
 			// #nosec G402
 			TLSClientConfig: &tls.Config{

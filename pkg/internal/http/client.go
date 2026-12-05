@@ -87,11 +87,11 @@ func (c client) Call(ctx context.Context, request *Request) (Response, error) {
 // newRequest creates and prepares an instance of http Request.
 func (c client) newRequest(context context.Context, url string, body io.Reader) (*http.Request, error) {
 	req, err := http.NewRequestWithContext(context, http.MethodPost, url, body)
-	req.Header.Add("Content-Type", "application/json")
-
 	if err != nil {
 		return nil, err // nolint:wrapcheck
 	}
+
+	req.Header.Add("Content-Type", "application/json")
 
 	return req, nil
 }
