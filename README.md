@@ -18,7 +18,7 @@ go get github.com/e-identification/bankid-go
 ```
 
 # Supported versions
-We support the two major Go versions, which are 1.21 and 1.22 at the moment.
+Requires Go 1.25 or later. CI tests against the two supported Go releases, currently 1.26 and 1.27.
 
 # Features
 - Supports all v6.0 features
