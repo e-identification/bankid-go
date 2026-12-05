@@ -84,6 +84,8 @@ func TestSign(t *testing.T) {
 	if response.AutoStartToken != "7c40b5c9-fa74-49cf-b98c-bfe651f9a7c6" {
 		t.Error("Got wrong auto start token")
 	}
+
+	assert.False(t, response.TimeOfResponse.IsZero())
 }
 
 func TestPhoneSign(t *testing.T) {
@@ -143,6 +145,14 @@ func TestCollect(t *testing.T) {
 	if response == nil {
 		t.Fatal("Got nil response")
 	}
+
+	assert.True(t, response.IsComplete())
+
+	completionData := response.CompletionData
+	assert.Equal(t, "190000000000", completionData.User.PersonalNumber)
+	assert.Equal(t, "OZvYM9VvyiAmG7NA5jU5zqGcVpo=", completionData.Device.UHI)
+	assert.True(t, completionData.StepUp.Mrtd)
+	assert.Equal(t, "low", completionData.Risk)
 }
 
 func TestCancel(t *testing.T) {

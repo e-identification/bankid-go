@@ -9,14 +9,15 @@
       "surname": "Karlsson"
     },
     "device": {
-      "ipAddress": "192.168.0.1"
-    },
-    "cert": {
-      "notBefore": "1502983274000",
-      "notAfter": "1563549674000"
+      "ipAddress": "192.168.0.1",
+      "uhi": "OZvYM9VvyiAmG7NA5jU5zqGcVpo="
     },
     "bankIdIssueDate": "2025-08-09Z",
+    "stepUp": {
+      "mrtd": true
+    },
     "signature": "<base64-encoded data>",
-    "ocspResponse": "<base64-encoded data>"
+    "ocspResponse": "<base64-encoded data>",
+    "risk": "low"
   }
 }
